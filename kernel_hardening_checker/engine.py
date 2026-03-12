@@ -201,6 +201,22 @@ class VersionCheck:
             print(f'| {colorize_result(self.result)}', end='')
 
 
+# A straightforward implementation of NOT(VersionCheck)
+class MaxVersionCheck(VersionCheck):
+    def check(self) -> None:
+        assert (self.ver[0] >= MIN_MAJOR_KVERSION), 'not initialized kernel version'
+        if self.ver < self.ver_expected:
+            self.result = f'OK: version < {self.ver_expected}'
+            return
+        self.result = f'FAIL: version >= {self.ver_expected}'
+
+    def table_print(self, _mode: StrOrNone, with_results: bool) -> None:
+        ver_req = f'kernel version < {self.ver_expected}'
+        print(f'{ver_req:<89}', end='')
+        if with_results:
+            print(f'| {colorize_result(self.result)}', end='')
+
+
 class ComplexOptCheck:
     def __init__(self, *opts: AnyOptCheckType) -> None:
         self.opts = opts

@@ -20,6 +20,7 @@ from .engine import (
     StrOrNone,
     SysctlCheck,
     VersionCheck,
+    MaxVersionCheck,
 )
 
 
@@ -227,7 +228,8 @@ def add_kconfig_checks(l: list[ChecklistObjType], arch: str) -> None:
     hardened_usercopy_not_set = KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY', 'is not set')
     l += [KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY', 'y')]
     l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_DEFAULT_ON', 'y'),
-             hardened_usercopy_not_set)]
+             hardened_usercopy_not_set,
+             MaxVersionCheck((6, 15, 0)))]
     l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_FALLBACK', 'is not set'),
              hardened_usercopy_not_set)]  # usercopy whitelist violations should be prohibited
     l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_PAGESPAN', 'is not set'),

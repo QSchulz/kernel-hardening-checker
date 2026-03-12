@@ -724,8 +724,10 @@ def add_cmdline_checks(l: list[ChecklistObjType], arch: str) -> None:
                  KconfigCheck('self_protection', 'kspp', 'PAGE_POISONING_ZERO', 'y'),
                  CmdlineCheck('self_protection', 'kspp', 'slub_debug', 'P')))]
     l += [OR(CmdlineCheck('self_protection', 'kspp', 'hardened_usercopy', '1'),
-             AND(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_DEFAULT_ON', 'y'),
-                 CmdlineCheck('-', '-', 'hardened_usercopy', 'is not set')))]
+             AND(CmdlineCheck('-', '-', 'hardened_usercopy', 'is not set'),
+                 OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_DEFAULT_ON', 'y'),
+                    MaxVersionCheck((6, 15, 0))
+                    )))]
     l += [AND(CmdlineCheck('self_protection', 'kspp', 'slab_common.usercopy_fallback', 'is not set'),
               KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_FALLBACK', 'is not set'))]
               # consequence of the HARDENED_USERCOPY_FALLBACK check by kspp;

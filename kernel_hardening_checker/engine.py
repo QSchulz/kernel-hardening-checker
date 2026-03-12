@@ -189,21 +189,7 @@ class VersionCheck:
 
     def check(self) -> None:
         assert (self.ver[0] >= MIN_MAJOR_KVERSION), 'not initialized kernel version'
-        if self.ver[0] > self.ver_expected[0]:
-            self.result = f'OK: version >= {self.ver_expected}'
-            return
-        if self.ver[0] < self.ver_expected[0]:
-            self.result = f'FAIL: version < {self.ver_expected}'
-            return
-        # self.ver[0] and self.ver_expected[0] are equal
-        if self.ver[1] > self.ver_expected[1]:
-            self.result = f'OK: version >= {self.ver_expected}'
-            return
-        if self.ver[1] < self.ver_expected[1]:
-            self.result = f'FAIL: version < {self.ver_expected}'
-            return
-        # self.ver[1] and self.ver_expected[1] are equal too
-        if self.ver[2] >= self.ver_expected[2]:
+        if self.ver >= self.ver_expected:
             self.result = f'OK: version >= {self.ver_expected}'
             return
         self.result = f'FAIL: version < {self.ver_expected}'

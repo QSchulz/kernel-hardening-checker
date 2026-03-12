@@ -912,8 +912,11 @@ def add_sysctl_checks(l: list[ChecklistObjType], arch: StrOrNone) -> None:
     # A small value (e.g. 1, which is recommended by KSPP) allows easy DoS.
     # A large value (e.g. 10000, which is default 'kernel.oops_limit') may miss the exploit attempt.
     # Let's choose 100 as a reasonable compromise.
-    l += [SysctlCheck('self_protection', 'a13xp0p0v', 'kernel.oops_limit', '100')]
-    l += [SysctlCheck('self_protection', 'a13xp0p0v', 'kernel.warn_limit', '100')]
+    # This has no effect if kernel.panic_on_oops = 1.
+    l += [OR(SysctlCheck('self_protection', 'a13xp0p0v', 'kernel.oops_limit', '100'),
+             SysctlCheck('self_protection', 'a13xp0p0v', 'kernel.panic_on_oops', '1'))]
+    l += [OR(SysctlCheck('self_protection', 'a13xp0p0v', 'kernel.warn_limit', '100'),
+             SysctlCheck('self_protection', 'a13xp0p0v', 'kernel.panic_on_warn', '1'))]
 
     # 'security_policy'
     l += [OR(SysctlCheck('security_policy', 'ubuntu', 'kernel.apparmor_restrict_unprivileged_unconfined', '1'),

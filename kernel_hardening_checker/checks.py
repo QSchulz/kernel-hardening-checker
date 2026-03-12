@@ -214,10 +214,10 @@ def add_kconfig_checks(l: list[ChecklistObjType], arch: str) -> None:
              OR(cc_is_gcc,
                 AND(cfi_clang_is_set,
                     cfi_clang_permissive_not_set)))]
-    kfence_is_set = KconfigCheck('self_protection', 'kspp', 'KFENCE', 'y')
-    l += [kfence_is_set]
-    l += [AND(KconfigCheck('self_protection', 'kspp', 'KFENCE_SAMPLE_INTERVAL', '100'),
-              kfence_is_set)]
+    kfence_not_set = KconfigCheck('self_protection', 'kspp', 'KFENCE', 'is not set')
+    l += [KconfigCheck('self_protection', 'kspp', 'KFENCE', 'y')]
+    l += [OR(KconfigCheck('self_protection', 'kspp', 'KFENCE_SAMPLE_INTERVAL', '100'),
+             kfence_not_set)]
     randstruct_is_set = OR(KconfigCheck('self_protection', 'kspp', 'RANDSTRUCT_FULL', 'y'),
                            KconfigCheck('self_protection', 'kspp', 'GCC_PLUGIN_RANDSTRUCT', 'y'))
     l += [randstruct_is_set]

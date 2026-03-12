@@ -224,14 +224,14 @@ def add_kconfig_checks(l: list[ChecklistObjType], arch: str) -> None:
 #   l += [AND(KconfigCheck('self_protection', 'kspp', 'RANDSTRUCT_PERFORMANCE', 'is not set'),
 #             KconfigCheck('self_protection', 'kspp', 'GCC_PLUGIN_RANDSTRUCT_PERFORMANCE', 'is not set'),
 #             randstruct_is_set)] # comment this out for now: KSPP has revoked this recommendation
-    hardened_usercopy_is_set = KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY', 'y')
-    l += [hardened_usercopy_is_set]
-    l += [AND(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_DEFAULT_ON', 'y'),
-              hardened_usercopy_is_set)]
-    l += [AND(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_FALLBACK', 'is not set'),
-              hardened_usercopy_is_set)]  # usercopy whitelist violations should be prohibited
-    l += [AND(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_PAGESPAN', 'is not set'),
-              hardened_usercopy_is_set)]  # this debugging for HARDENED_USERCOPY is not needed for security
+    hardened_usercopy_not_set = KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY', 'is not set')
+    l += [KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY', 'y')]
+    l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_DEFAULT_ON', 'y'),
+             hardened_usercopy_not_set)]
+    l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_FALLBACK', 'is not set'),
+             hardened_usercopy_not_set)]  # usercopy whitelist violations should be prohibited
+    l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_PAGESPAN', 'is not set'),
+             hardened_usercopy_not_set)]  # this debugging for HARDENED_USERCOPY is not needed for security
     l += [AND(KconfigCheck('self_protection', 'kspp', 'GCC_PLUGIN_LATENT_ENTROPY', 'y'),
               cc_is_gcc)]
     l += [OR(KconfigCheck('self_protection', 'kspp', 'MODULE_SIG', 'y'),

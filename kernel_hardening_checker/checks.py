@@ -211,9 +211,9 @@ def add_kconfig_checks(l: list[ChecklistObjType], arch: str) -> None:
     l += [OR(KconfigCheck('self_protection', 'kspp', 'DEBUG_CREDENTIALS', 'y'),
              VersionCheck((6, 6, 8)))]  # DEBUG_CREDENTIALS was dropped in v6.6.8
     l += [OR(KconfigCheck('self_protection', 'kspp', 'DEBUG_NOTIFIERS', 'y'),
-             AND(cfi_clang_is_set,
-                 cfi_clang_permissive_not_set,
-                 cc_is_clang))]
+             OR(cc_is_gcc,
+                AND(cfi_clang_is_set,
+                    cfi_clang_permissive_not_set)))]
     kfence_is_set = KconfigCheck('self_protection', 'kspp', 'KFENCE', 'y')
     l += [kfence_is_set]
     l += [AND(KconfigCheck('self_protection', 'kspp', 'KFENCE_SAMPLE_INTERVAL', '100'),
@@ -232,8 +232,8 @@ def add_kconfig_checks(l: list[ChecklistObjType], arch: str) -> None:
              hardened_usercopy_not_set)]  # usercopy whitelist violations should be prohibited
     l += [OR(KconfigCheck('self_protection', 'kspp', 'HARDENED_USERCOPY_PAGESPAN', 'is not set'),
              hardened_usercopy_not_set)]  # this debugging for HARDENED_USERCOPY is not needed for security
-    l += [AND(KconfigCheck('self_protection', 'kspp', 'GCC_PLUGIN_LATENT_ENTROPY', 'y'),
-              cc_is_gcc)]
+    l += [OR(KconfigCheck('self_protection', 'kspp', 'GCC_PLUGIN_LATENT_ENTROPY', 'y'),
+             cc_is_clang)]
     l += [OR(KconfigCheck('self_protection', 'kspp', 'MODULE_SIG', 'y'),
              modules_not_set)]
     l += [OR(KconfigCheck('self_protection', 'kspp', 'MODULE_SIG_ALL', 'y'),
@@ -300,11 +300,10 @@ def add_kconfig_checks(l: list[ChecklistObjType], arch: str) -> None:
     if arch in {'ARM64', 'ARM', 'RISCV'}:
         l += [KconfigCheck('self_protection', 'kspp', 'WERROR', 'y')]
     if arch in {'X86_64', 'ARM64'}:
-        l += [AND(cfi_clang_is_set,
-                  cc_is_clang)]
-        l += [AND(cfi_clang_permissive_not_set,
-                  cfi_clang_is_set,
-                  cc_is_clang)]
+        l += [OR(cfi_clang_is_set,
+                 cc_is_gcc)]
+        l += [OR(cfi_clang_permissive_not_set,
+                 cc_is_gcc)]
     if arch in {'X86_64', 'X86_32'}:
         l += [KconfigCheck('self_protection', 'kspp', 'IOMMU_DEFAULT_DMA_STRICT', 'y')]
         l += [AND(KconfigCheck('self_protection', 'kspp', 'INTEL_IOMMU_DEFAULT_ON', 'y'),
